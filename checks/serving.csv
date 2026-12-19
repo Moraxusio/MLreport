@@ -1,0 +1,10 @@
+dataset,method,n,sequence_order_or_set,sequence_set,route_mismatch,observed_top10,replay_top10,top10_set,ndcg_changes,recall_changes,distinct_top10_across_policies
+mooc,Both,2000,1,0,0,1,1,0,0,0,1
+mooc,Commit,2000,1,0,0,1,1,0,0,0,1
+mooc,Agent,2000,1,0,0,1,1,0,0,0,1
+junyi,Both,2000,0,0,0,0,0,0,0,0,0
+junyi,Commit,2000,0,0,0,0,0,0,0,0,0
+junyi,Agent,2000,0,0,0,0,0,0,0,0,0
+ednet,Both,2000,1,0,0,0,0,0,0,0,0
+ednet,Commit,2000,1,0,0,0,0,0,0,0,0
+ednet,Agent,2000,1,0,0,0,0,0,0,0,0

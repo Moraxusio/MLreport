@@ -5,29 +5,13 @@ Timing is shown separately because its values depend on hardware and system load
 """
 
 import argparse
-from collections import Counter
 import csv
+from collections import Counter
 from pathlib import Path
 
-from verify import check
+from verify import TABLES, check
 
 REFERENCE = Path(__file__).resolve().parent / "summary"
-TABLES = (
-    "datasets",
-    "cleaning",
-    "profile",
-    "training",
-    "rankings",
-    "policies",
-    "contrasts",
-    "routes",
-    "strata",
-    "audit",
-    "probe",
-    "switches",
-    "ablation",
-    "timing",
-)
 
 
 def selected(name, row):
@@ -65,7 +49,6 @@ def read(path):
 
 
 def compare(source, export=None):
-    check(source)
     datasets = {r["dataset"] for r in read(source / "datasets.csv")[1]}
     if export is not None:
         export.mkdir(parents=True, exist_ok=False)
@@ -111,6 +94,7 @@ def compare(source, export=None):
         raise SystemExit(
             "Some non-timing rows differ. Check the device, libraries and numerical precision."
         )
+    check(source)
     print(f"Exact match for all {total} non-timing aggregate rows.")
 
 

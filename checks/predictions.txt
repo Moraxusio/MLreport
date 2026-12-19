@@ -1,0 +1,13 @@
+mooc 1729 53742 routes, 4 x (top-10, NDCG, recall) match
+mooc 2027 53742 routes, 4 x (top-10, NDCG, recall) match
+mooc 4099 53742 routes, 4 x (top-10, NDCG, recall) match
+mooc2 1729 56993 routes, 4 x (top-10, NDCG, recall) match
+junyi 1729 15523 routes, 4 x (top-10, NDCG, recall) match
+junyi 2027 15523 routes, 4 x (top-10, NDCG, recall) match
+junyi 4099 15523 routes, 4 x (top-10, NDCG, recall) match
+junyi2 1729 15849 routes, 4 x (top-10, NDCG, recall) match
+ednet 1729 60279 routes, 4 x (top-10, NDCG, recall) match
+ednet 2027 60279 routes, 4 x (top-10, NDCG, recall) match
+ednet 4099 60279 routes, 4 x (top-10, NDCG, recall) match
+ednet2 1729 66779 routes, 4 x (top-10, NDCG, recall) match
+269165 test requests across 6 cohorts

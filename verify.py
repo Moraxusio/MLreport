@@ -1,9 +1,26 @@
 """Validate aggregate accounting, print effect sizes. No ML libraries required."""
 
-from pathlib import Path
-from math import isclose, isfinite
 import csv
 import sys
+from math import isclose, isfinite
+from pathlib import Path
+
+TABLES = (
+    "datasets",
+    "cleaning",
+    "profile",
+    "training",
+    "rankings",
+    "policies",
+    "contrasts",
+    "routes",
+    "strata",
+    "audit",
+    "probe",
+    "switches",
+    "ablation",
+    "timing",
+)
 
 
 def near(a, b):
@@ -14,14 +31,10 @@ def check(folder):
     if not __debug__:
         raise RuntimeError("Please run Python without -O so all assertions are active.")
     tables = {}
-    for path in folder.glob("*.csv"):
-        with path.open(encoding="utf8") as src:
-            tables[path.stem] = list(csv.DictReader(src))
-    required = set(
-        "datasets rankings policies contrasts routes switches audit training timing "
-        "probe profile cleaning strata ablation".split()
-    )
-    assert required <= set(tables), ("missing tables", required - tables.keys())
+    for name in TABLES:
+        with (folder / f"{name}.csv").open(encoding="utf8", newline="") as src:
+            tables[name] = list(csv.DictReader(src))
+        assert all(None not in row and None not in row.values() for row in tables[name]), name
     cohorts = {row["dataset"] for row in tables["datasets"]}
     main = {"mooc", "junyi", "ednet"}
     full = main | {ds + "2" for ds in main}
@@ -29,7 +42,7 @@ def check(folder):
     assert len(tables["datasets"]) == len(cohorts)
     if folder.resolve() == (Path(__file__).resolve().parent / "summary").resolve():
         assert cohorts == full
-    for t in required:
+    for t in TABLES:
         expected = cohorts
         if t in {"timing", "probe", "cleaning"}:
             expected = cohorts & main
@@ -46,8 +59,9 @@ def check(folder):
         ]
 
     def one(name, **kw):
-        (r,) = rows(name, **kw)
-        return r
+        records = rows(name, **kw)
+        assert len(records) == 1, (ds, name, kw, "expected one row", len(records))
+        return records[0]
 
     def primary(method):
         return one("policies", method=method, price_L=0.005, price_S=0.005, seed=1729)
@@ -66,8 +80,22 @@ def check(folder):
                 for f in ("reward", "utility", "calls", "L", "S", "price_L", "price_S")
             ]
             near(r, p * float(row["ndcg"]))
+            assert 0 <= live <= 1 and 0 <= seq <= 1
             near(k, live + seq)
+            near(k, p * float(row["resolved_calls"]) + (1 - p) * float(row["unresolved_calls"]))
             near(value, r - cl * live - cs * seq)
+            if cl == cs:
+                near(
+                    value,
+                    p * float(row["resolved_utility"])
+                    - (1 - p) * cl * float(row["unresolved_calls"]),
+                )
+
+        for number, method in enumerate(("H", "L", "S", "Both")):
+            fixed = one("rankings", method=number, seed=1729)
+            for metric in ("ndcg", "recall"):
+                near(fixed[metric], primary(method)[metric])
+            near(primary(method)["calls"], (0, 1, 1, 2)[number])
 
         def u(method):
             return float(primary(method)["utility"])
@@ -83,13 +111,21 @@ def check(folder):
         for key in ("utility", "ndcg", "recall", "calls"):
             near(primary("Commit")[key], one("ablation", method="Commit")[key])
         sw = rows("switches")
-        assert len(sw) == 2
+        assert len(sw) == 2 and {r["action"] for r in sw} == {"extra", "skip"}
         for row in sw:
             near(row["gain"], float(row["positive"]) + float(row["negative"]))
+            assert 0 <= int(row["wins"]) + int(row["losses"]) <= int(row["changed"])
         obs = one("audit", seed=1729, first="policy", contrast="unblind")
         near(sum(int(r["changed"]) for r in sw), obs["changed"])
         near(sum(float(r["gain"]) for r in sw), obs["gain"])
         near(u("Agent") - u("Blind"), obs["gain"])
+        # The content and graph partitions overlap. Check each partition separately.
+        for groups in [("cold", "warm", "terminal"), ("edge", "no_edge")]:
+            parts = [one("strata", group=label) for label in groups]
+            near(sum(int(r["n"]) for r in parts), n)
+            near(sum(float(r["vs_full"]) for r in parts), u("Agent") - u("Both"))
+        near(one("strata", group="terminal")["n"], n - resolved)
+        near(int(one("strata", group="cold")["n"]) / resolved, d["cold_query"])
         near(
             sum(float(r["contribution"]) for r in rows("strata") if r["group"] in ("cold", "warm")),
             float(primary("Both")["ndcg"])
@@ -106,6 +142,11 @@ def check(folder):
             assert 0 <= int(r["second"]) <= int(r["n"])
             if int(r["second"]) > 0:
                 near(r["vs_stop"], int(r["second"]) / n * (float(r["gain_called"]) - 0.005))
+                # Matched random allocation keeps the number of calls in this group.
+                if int(r["second"]) < int(r["n"]):
+                    gap = float(r["gain_called"]) - float(r["gain_skipped"])
+                    share = int(r["second"]) / int(r["n"])
+                    near(r["vs_matched"], int(r["second"]) / n * (1 - share) * gap)
         assert sorted(int(r["epoch"]) for r in rows("training")) == list(range(1, 17))
         assert all(0 < float(r["ce"]) < float("inf") for r in rows("training"))
         assert {r["method"] for r in rows("ablation")} == {

@@ -1,0 +1,31 @@
+datasets        6 rows, 0 missing, 0 extra
+cleaning        2 rows, 0 missing, 0 extra
+profile         6 rows, 0 missing, 0 extra
+training       96 rows, 0 missing, 0 extra
+rankings       78 rows, 0 missing, 0 extra
+policies      102 rows, 0 missing, 0 extra
+contrasts      30 rows, 0 missing, 0 extra
+routes         18 rows, 0 missing, 0 extra
+strata         30 rows, 0 missing, 0 extra
+audit          36 rows, 0 missing, 0 extra
+probe           6 rows, 0 missing, 0 extra
+switches       12 rows, 0 missing, 0 extra
+ablation       30 rows, 0 missing, 0 extra
+mooc    Both    mean / p95 (ms) 2.102 / 2.785, route / top10 mismatches 0 / 1
+mooc    Commit  mean / p95 (ms) 0.953 / 2.269, route / top10 mismatches 0 / 1
+mooc    Agent   mean / p95 (ms) 1.244 / 2.517, route / top10 mismatches 0 / 1
+junyi   Both    mean / p95 (ms) 1.615 / 2.143, route / top10 mismatches 0 / 0
+junyi   Commit  mean / p95 (ms) 1.383 / 2.322, route / top10 mismatches 0 / 0
+junyi   Agent   mean / p95 (ms) 1.592 / 2.507, route / top10 mismatches 0 / 0
+ednet   Both    mean / p95 (ms) 1.889 / 2.531, route / top10 mismatches 0 / 0
+ednet   Commit  mean / p95 (ms) 1.498 / 2.607, route / top10 mismatches 0 / 0
+ednet   Agent   mean / p95 (ms) 1.860 / 2.829, route / top10 mismatches 0 / 0
+cohort     requests  saved%    Agent-Both  Agent-Commit  Ridge-Commit  Agent-Blind
+mooc         53,742    36.3     +0.002496     -0.000265     +0.001580    -0.000008
+junyi        15,523    28.9     +0.001315     +0.000658     +0.001282    +0.000164
+ednet        60,279    42.9     +0.004832     -0.000212     +0.000068    -0.000158
+mooc2        56,993    36.1     +0.002755     -0.000163     +0.000644    -0.000149
+junyi2       15,849     6.5     +0.000276     -0.001458     +0.000114    +0.000034
+ednet2       66,779    36.6     +0.003644     +0.000016     +0.000103    +0.000154
+Verified 269165 test requests, 259250 with a target, 9915 terminal requests
+Exact match for all 452 non-timing aggregate rows.

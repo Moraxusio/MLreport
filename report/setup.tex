@@ -1,0 +1,39 @@
+% Official CVPR 2026 camera-ready style. Compiled with XeLaTeX.
+\usepackage{cvpr}
+\usepackage[no-math]{fontspec}
+\setmainfont{NimbusRoman}[Path=build/fonts/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NimbusSans}[Path=build/fonts/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold]
+\setmonofont{NimbusMonoPS}[Path=build/fonts/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold]
+\usepackage{pict2e}
+\usepackage{balance}
+
+\usepackage{xeCJK}
+\setCJKmainfont{NotoSerifCJKSC}[Path=build/fonts/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Regular,ItalicFeatures={FakeSlant=0.16}]
+\setCJKsansfont{NotoSansCJKSC}[Path=build/fonts/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold]
+\setCJKmonofont{NotoSansCJKSC}[Path=build/fonts/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold]
+\newcommand{\subhead}[1]{\subsection{\texorpdfstring{\fontsize{11}{13}\selectfont\bfseries #1}{#1}}}
+\newcommand{\asset}[1]{\input{figures/zh-#1.tex}}
+\newcommand{\course}{机器学习课程报告}
+\usepackage{etoolbox}
+\patchcmd{\abstract}{Abstract}{摘要}{}{\PackageError{course}{Unexpected abstract definition}{}}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\refname}{参考文献}
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\makeatletter
+\AtBeginDocument{\hypersetup{pdftitle={\@title},pdfsubject={\course}}}
+\makeatother
+\def\confName{CVPR}
+\def\confYear{2026}
+\author{\course\\{\ttfamily\small\url{https://github.com/Moraxusio/MLreport}}}
+\IfFileExists{identity.tex}{\input{identity.tex}}{}
+\IfFileExists{version.tex}{\input{version.tex}}{\newcommand{\versionid}{\href{https://github.com/Moraxusio/MLreport}{MLreport}}}
+\definecolor{sea}{HTML}{006B67}
+\definecolor{fire}{HTML}{BB5116}
+\definecolor{ink}{HTML}{172C40}
+\definecolor{guide}{HTML}{CCD4DB}
+\definecolor{slate}{HTML}{526270}
+\definecolor{pale}{HTML}{EFF3F7}
+% More sensitive overflow diagnostics, no change to the geometry.
+\hfuzz=0pt \vfuzz=0pt

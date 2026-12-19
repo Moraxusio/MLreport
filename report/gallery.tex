@@ -1,0 +1,45 @@
+% Standalone visual reproduction. No report manuscript or raw user logs needed.
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\input{setup}
+\title{推荐视频和习题时，什么时候值得再查一次？}
+\newcommand{\figpanel}[2]{\centering\asset{#1}\captionof{figure}{#2}}
+\newcommand{\tabpanel}[2]{\centering\captionof{table}{#2}\asset{#1}}
+\newcommand{\pair}[2]{\par\noindent
+  \begin{minipage}[t]{.477\linewidth}\vspace{0pt}#1\end{minipage}\hfill
+  \begin{minipage}[t]{.477\linewidth}\vspace{0pt}#2\end{minipage}\par}
+\newcommand{\widepanel}[1]{\par\noindent\begin{minipage}{\linewidth}#1\end{minipage}\par}
+\newcommand{\sheet}[2]{\noindent{\large\bfseries #1}\hfill{\small 图表复核 \quad #2 / 3}\par\medskip}
+\begin{document}
+\onecolumn
+\captionsetup{hypcap=false}
+\sheet{推荐视频和习题时，什么时候值得再查一次？}{1}
+\noindent 机器学习课程报告 \quad
+\url{https://github.com/Moraxusio/MLreport}\hfill \versionid
+\vfill
+\pair{\figpanel{main}{两步选择与两种基线的平均效用差。正值有利于两步选择。横线为按用户配对重抽样并对六项比较校正的 99.17\% 置信区间。}}
+     {\tabpanel{stats}{三平台主样本。多项和新内容比例仅统计有目标的请求。最活跃的一成测试用户的请求占比按全部请求计算。}}
+\vfill
+\widepanel{\figpanel{flow}{两种工具选择策略。H 是历史图，L 是实时图，S 是序列模型。选中相同工具组合的请求共用相同的排序器。}}
+\vfill
+\widepanel{\tabpanel{policy}{种子 1729，每次额外调用扣 0.005 分。得分与召回率为有目标请求上的 NDCG@10 和 Recall@10，次数与效用按全部请求平均。粗体标出表内最高效用。}}
+\clearpage
+\sheet{检索质量和第二次调用的收益}{2}
+\pair{\figpanel{training}{序列模型每轮的训练交叉熵。标记位于第 1、4、8、12 和 16 轮。}}
+     {\tabpanel{coverage}{主样本的 NDCG@10。上界将已有候选中所有命中的结果排在最前。累计图先合并两张图的计数再归一化。}}
+\vfill
+\pair{\tabpanel{routes}{按首个工具分组。L 为实时图，S 为序列模型。末两列是追加组和停止组若均继续检索，平均每千次请求增加的排序得分，尚未扣除 5 分成本。只用历史图的请求不计入本表。}}
+     {\tabpanel{audit}{固定第一个动作，比较两步选择与各对照的效用差，单位为 $10^{-3}$。末列为扩展特征模型相对隐藏结果的效用差。}}
+\vfill
+\widepanel{\tabpanel{ablation}{提前选择模型的消融。MSE 计算三种增量的预测误差。NDCG 仅针对有目标的请求，调用次数和效用涵盖全部请求。粗体标出最高效用。}}
+\clearpage
+\sheet{换一批用户或改变调用成本后，结论还成立吗？}{3}
+\pair{\figpanel{ridge}{对数岭回归与全部特征树模型的效用差。横线为按用户配对重抽样的 95\% 置信区间。}}
+     {\figpanel{price}{不同成本下两步选择的平均调用次数。横轴等距标记七种实验设置，虚线标出主成本 0.005。}}
+\vfill
+\pair{\tabpanel{repeat}{两步选择相对提前选择的效用差，单位为 $10^{-3}$。星号表示换一批用户后重训。末列为复核样本的请求数。}}
+     {\tabpanel{time}{单线程 CPU 耗时（毫秒）。每格依次为原实验 / 从原始日志重训后的复测。每个平台每种策略每轮计时 2,000 次。P95 为第 95 百分位。}}
+\vfill
+\noindent\textbf{复核口径}\par
+主样本和复核样本共 269,165 次请求。有 259,250 次请求可以用后续记录评价推荐质量。其余 9,915 次仍会消耗计算资源，因此也计入平均效用。\par
+在仓库根目录运行 \texttt{python3 verify.py} 可核对数值关系。表中保留有限小数位，求差或计算比率时请使用 \texttt{summary/} 中的原始精度。具体文件与图表的对应关系见仓库首页。\par
+\end{document}
