@@ -40,6 +40,31 @@ else
     bash scripts/download.sh junyi
 fi
 "$py" scripts/contacts.py junyi
+
+# Each slot handles one independent (cohort, seed) fit at a time. The default
+# is sequential and needs no extra GPU. Graphs are shared read-only.
+read -r -a devices <<< "${TRAIN_DEVICES:-$DEVICE}"
+if (( ${#devices[@]} == 0 )); then echo "TRAIN_DEVICES is empty" >&2; exit 2; fi
+fit_seed() {
+    local cohort=$1 seed=$2 device=$3 script
+    (cd private/agent && "$py" "$dest/scripts/sequence.py" --device "$device" "${cohort}_align:$seed")
+    for script in rank evaluate audit; do
+        "$py" "$a/$script.py" "$cohort:$seed"
+    done
+}
+wait_slot() {
+    local slot=$1
+    if [[ -n ${pids[slot]:-} ]]; then
+        if ! wait "${pids[slot]}"; then
+            echo "Training failed, see $dest/${logs[slot]}" >&2
+            tail -20 "${logs[slot]}" >&2
+            failed=1
+        fi
+        unset 'pids[slot]'
+    fi
+}
+slot=0 failed=0
+pids=() logs=()
 for ds in "${sets[@]}"; do
     for cohort in "$ds" "${ds}2"; do
         "$py" "$a/prepare.py" "$cohort"
@@ -47,13 +72,23 @@ for ds in "${sets[@]}"; do
         seeds=(1729)
         if [[ "$ds" == "$cohort" ]]; then seeds+=(2027 4099); fi
         for seed in "${seeds[@]}"; do
-            (cd private/agent && "$py" "$dest/scripts/sequence.py" --device "$DEVICE" "${cohort}_align:$seed")
-            for script in rank evaluate audit; do
-                "$py" "$a/$script.py" "$cohort:$seed"
-            done
+            if (( ${#devices[@]} == 1 )); then
+                fit_seed "$cohort" "$seed" "${devices[0]}"
+                continue
+            fi
+            wait_slot "$slot"
+            if (( failed )); then break 3; fi
+            logs[slot]="${cohort}_$seed.log"
+            echo "Training $cohort:$seed on ${devices[slot]}, see $dest/${logs[slot]}"
+            fit_seed "$cohort" "$seed" "${devices[slot]}" >"${logs[slot]}" 2>&1 &
+            pids[slot]=$!
+            slot=$(( (slot+1) % ${#devices[@]} ))
         done
     done
 done
+for slot in "${!devices[@]}"; do wait_slot "$slot"; done
+if (( failed )); then exit 1; fi
+export DEVICE="${devices[0]}"
 "$py" "$a/probe.py" "${sets[@]}"
 OMP_NUM_THREADS=1 "$py" "$a/benchmark.py" "${sets[@]}"
 "$py" "$a/check_data.py" "${sets[@]}" "${sets[@]/%/2}"
