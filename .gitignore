@@ -1,0 +1,34 @@
+# Local Python and experiment environment
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+.DS_Store
+
+# Raw logs, per-user predictions, checkpoints and isolated reruns
+/data/
+/private/
+/runs/
+/results/
+/logs/
+*.pt
+*.npz
+*.npy
+*.parquet
+*.zip
+
+# Rendered figures and local course submission
+/figures/
+/report/figures/
+/report/build/
+/report/report_zh.tex
+/report/identity.tex
+/report/version.tex
+*.pdf
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
